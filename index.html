@@ -354,7 +354,7 @@ const STEPS = [
     pick:'consulta' },
 ];
 
-function renderStep(){
+function renderStep(instantaneo){
   const s = STEPS[step];
   $('bar').style.width = ((step+1)/STEPS.length*100) + '%';
   $('stepLabel').textContent = `Pergunta ${step+1} de ${STEPS.length}`;
@@ -369,18 +369,20 @@ function renderStep(){
     $('qBody').querySelectorAll('.opt').forEach(b => b.onclick = ()=>{
       pet[s.pick] = b.dataset.v;
       $('qBody').querySelectorAll('.opt').forEach(x=>x.classList.toggle('sel', x===b));
-      setTimeout(advance, 180);
+      const token = navToken;
+      setTimeout(()=>{ if (token === navToken) advance(); }, 180);
     });
   }
   if (s.wire) s.wire();
   const input = $('qBody').querySelector('input');
   if (input && step!==2) setTimeout(()=>input.focus({preventScroll:true}), 60);
-  window.scrollTo({top:0, behavior:'smooth'});
+  window.scrollTo({top:0, behavior: instantaneo ? 'auto' : 'smooth'});
 }
 function showErr(msg){ const e=$('err'); e.textContent=msg; e.className='err show'; }
 function advance(){
-  if (step < STEPS.length-1){ step++; renderStep(); }
-  else showResult();
+  atualizarEstadoAtual(); /* a tela atual guarda a resposta dada nela */
+  if (step < STEPS.length-1){ step++; renderStep(); irPara('passo'); }
+  else { showResult(); irPara('resultado'); }
 }
 $('next').onclick = ()=>{
   const s = STEPS[step];
@@ -389,18 +391,28 @@ $('next').onclick = ()=>{
   advance();
 };
 $('back').onclick = ()=>{
-  if (step===0){ $('flow').classList.add('hidden'); $('intro').classList.remove('hidden'); }
+  /* Mesmo caminho do botão voltar do celular: volta uma tela no histórico */
+  if (history.state && history.state.tela && history.state.tela !== 'intro')
+    history.back();
+  else if (step===0){ $('flow').classList.add('hidden'); $('intro').classList.remove('hidden'); }
   else { step--; renderStep(); }
 };
 $('start').onclick = ()=>{
   $('intro').classList.add('hidden'); $('flow').classList.remove('hidden');
-  step = 0; renderStep();
+  step = 0; renderStep(); irPara('passo');
 };
 $('againBtn').onclick = ()=>{
   Object.keys(pet).forEach(k=>pet[k]='');
   $('result').classList.add('hidden'); $('flow').classList.remove('hidden');
-  step = 0; renderStep();
+  step = 0; renderStep(); irPara('passo');
 };
+/* Guarda o que foi digitado na tela atual, pra voltar/avançar sem perder */
+$('qBody').addEventListener('input', e=>{
+  const campo = { 'f-nome':'nome', 'f-anos':'anos', 'f-meses':'meses', 'f-raca':'raca' }[e.target.id];
+  if (!campo) return;
+  pet[campo] = e.target.value;
+  atualizarEstadoAtual();
+});
 
 /* ---------- Relatório automático (gerado das respostas) ----------
    Orientação geral de curiosidade: sem diagnóstico, sem receita,
@@ -581,9 +593,10 @@ function mostrarLojinha(){
 /* LOJINHA-FIM */
 
 let relatorioLiberado = false;
-function liberarRelatorio(){
+function liberarRelatorio(opcoes){
   if (!resultado || relatorioLiberado) return;
   relatorioLiberado = true;
+  atualizarEstadoAtual(); /* voltar e avançar mantém o relatório liberado */
   const r = gerarRelatorio(pet, resultado.humana, resultado.fase);
   const lista = itens => '<ul>' + itens.map(i=>`<li>${esc(i)}</li>`).join('') + '</ul>';
   const paras = itens => itens.map(i=>`<p>${esc(i)}</p>`).join('');
@@ -605,10 +618,15 @@ function liberarRelatorio(){
   $('unlockBtn').classList.add('hidden');
   $('whatsBtn').textContent =
     `💬 Tirar dúvida sobre o relatório do(a) ${pet.nome} no WhatsApp`;
-  $('lockedBox').scrollIntoView({behavior:'smooth', block:'start'});
+  if (!(opcoes && opcoes.semRolar))
+    $('lockedBox').scrollIntoView({behavior:'smooth', block:'start'});
 }
-$('unlockBtn').onclick = liberarRelatorio;
-$('whatsBtn').addEventListener('click', ()=>{ setTimeout(liberarRelatorio, 400); });
+$('unlockBtn').onclick = ()=>liberarRelatorio();
+$('whatsBtn').addEventListener('click', ()=>{
+  setTimeout(()=>{
+    if (!$('result').classList.contains('hidden')) liberarRelatorio();
+  }, 400);
+});
 
 /* ---------- Resultado ---------- */
 let resultado = null;
@@ -639,7 +657,7 @@ function resetRelatorio(){
   $('convenioBox').classList.add('hidden');
   $('unlockBtn').classList.remove('hidden');
 }
-function showResult(){
+function showResult(instantaneo){
   resetRelatorio();
   const humana = idadeHumana(pet.especie, pet.porte, pet.anos, pet.meses);
   const fase = faseDeVida(humana);
@@ -668,8 +686,43 @@ Gerei o relatório completo do(a) ${pet.nome} no site e quero tirar uma dúvida.
     `https://wa.me/${WHATSAPP_NUMERO}?text=${encodeURIComponent(msg)}`;
   $('whatsBtn').textContent =
     `💬 Liberar o relatório do(a) ${pet.nome} e falar no WhatsApp`;
-  window.scrollTo({top:0, behavior:'smooth'});
+  window.scrollTo({top:0, behavior: instantaneo ? 'auto' : 'smooth'});
 }
+
+/* ---------- Voltar do celular/navegador dentro do site ----------
+   Cada tela (intro, cada pergunta, resultado) vira uma entrada no
+   histórico, com uma cópia das respostas. O botão voltar do aparelho
+   volta uma etapa mantendo o que já foi respondido; na intro (primeira
+   tela) ele sai do site normalmente, como sempre. */
+let navToken = 0;
+function estadoAtual(tela){
+  return { tela, step, pet: {...pet}, liberado: relatorioLiberado };
+}
+function irPara(tela){
+  try { history.pushState(estadoAtual(tela), ''); } catch(e){ /* sem histórico: segue normal */ }
+}
+function atualizarEstadoAtual(){
+  const atual = history.state;
+  if (!atual || !atual.tela) return;
+  try { history.replaceState(estadoAtual(atual.tela), ''); } catch(e){}
+}
+window.addEventListener('popstate', e=>{
+  navToken++; /* cancela avanço automático pendente de um toque anterior */
+  const estado = e.state;
+  if (!estado || !estado.tela) return;
+  Object.assign(pet, estado.pet || {});
+  step = estado.step || 0;
+  $('intro').classList.toggle('hidden', estado.tela !== 'intro');
+  $('flow').classList.toggle('hidden', estado.tela !== 'passo');
+  $('result').classList.toggle('hidden', estado.tela !== 'resultado');
+  if (estado.tela === 'passo') renderStep(true);
+  else if (estado.tela === 'resultado'){
+    showResult(true);
+    if (estado.liberado) liberarRelatorio({semRolar:true});
+  } else window.scrollTo({top:0, behavior:'auto'});
+});
+/* A intro é a base: voltar nela sai do site, sem entrada extra */
+try { history.replaceState(estadoAtual('intro'), ''); } catch(e){}
 
 /* ---------- Card compartilhável (canvas → PNG) ---------- */
 $('cardBtn').onclick = async ()=>{
