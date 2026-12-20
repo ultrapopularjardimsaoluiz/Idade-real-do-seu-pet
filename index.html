@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Idade Real do Seu Pet — descubra quantos anos ele tem em idade humana</title>
+<meta name="description" content="Responda 8 perguntinhas rápidas e descubra a idade humana e a fase de vida do seu cachorro ou gato.">
+<meta property="og:title" content="Idade Real do Seu Pet">
+<meta property="og:description" content="Quantos anos seu pet teria se fosse gente? Descubra em menos de 1 minuto.">
+<meta property="og:image" content="hero.webp">
+<style>
+  :root{
+    --bg:#fff7ec; --card:#ffffff; --ink:#3d2c1e; --muted:#8a7460;
+    --brand:#e07a2f; --brand-dark:#c25e1a; --green:#25a35a; --green-dark:#1b7f45;
+    --soft:#fdeeda; --line:#f0ddc6; --radius:20px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    background:linear-gradient(180deg,#fff3e0 0%,var(--bg) 320px);
+    color:var(--ink); min-height:100dvh;
+  }
+  .wrap{max-width:480px;margin:0 auto;padding:0 18px 28px}
+  .hero{margin:0 -18px; position:relative}
+  .hero img{width:100%;height:250px;object-fit:cover;object-position:center 62%;display:block}
+  .hero::after{content:"";position:absolute;inset:auto 0 0 0;height:70px;
+    background:linear-gradient(180deg,transparent,var(--bg))}
+  h1{font-size:32px;line-height:1.15;margin:6px 0 8px;text-align:center}
+  h1 .hl{color:var(--brand-dark)}
+  .sub{text-align:center;color:var(--muted);font-size:17px;line-height:1.45;margin:0 6px 20px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:22px 20px;box-shadow:0 10px 30px rgba(194,94,26,.10)}
+  .progress{height:10px;background:var(--soft);border-radius:99px;overflow:hidden;margin-bottom:8px}
+  .progress>div{height:100%;background:linear-gradient(90deg,#f2a65a,var(--brand));
+    border-radius:99px;transition:width .35s ease;width:0}
+  .step-label{font-size:13px;color:var(--muted);font-weight:600;letter-spacing:.04em;
+    text-transform:uppercase;margin-bottom:16px}
+  h2{font-size:24px;line-height:1.25;margin:0 0 6px}
+  .hint{color:var(--muted);font-size:15px;margin:0 0 18px;line-height:1.45}
+  .opts{display:grid;gap:12px}
+  .opts.two{grid-template-columns:1fr 1fr}
+  .opt{
+    appearance:none;border:2px solid var(--line);background:#fffdf9;color:var(--ink);
+    border-radius:16px;padding:18px 14px;font-size:18px;font-weight:600;cursor:pointer;
+    text-align:center;transition:border-color .15s,background .15s,transform .1s;
+  }
+  .opt:active{transform:scale(.98)}
+  .opt:hover{border-color:#eec493}
+  .opt.sel{border-color:var(--brand);background:var(--soft)}
+  .opt .emoji{display:block;font-size:34px;margin-bottom:6px}
+  .opt small{display:block;font-weight:500;color:var(--muted);font-size:14px;margin-top:3px}
+  input[type=text],input[type=number]{
+    width:100%;font-size:20px;padding:16px;border:2px solid var(--line);border-radius:16px;
+    background:#fffdf9;color:var(--ink);outline:none;
+  }
+  input:focus{border-color:var(--brand)}
+  .age-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .age-row label{font-size:14px;font-weight:600;color:var(--muted);display:block;margin-bottom:6px}
+  .btn{
+    display:block;width:100%;border:0;cursor:pointer;text-align:center;text-decoration:none;
+    background:linear-gradient(180deg,#ef8a3d,var(--brand));color:#fff;font-size:19px;font-weight:700;
+    padding:18px;border-radius:16px;margin-top:18px;box-shadow:0 8px 20px rgba(224,122,47,.35);
+  }
+  .btn:active{transform:scale(.99)}
+  .btn.whats{background:linear-gradient(180deg,#2ebd68,var(--green));
+    box-shadow:0 8px 20px rgba(37,163,90,.35);font-size:18px;line-height:1.35}
+  .btn.ghost{background:#fff;color:var(--brand-dark);border:2px solid var(--line);box-shadow:none}
+  .back{background:none;border:0;color:var(--muted);font-size:16px;font-weight:600;
+    padding:10px 4px;cursor:pointer;margin-bottom:2px}
+  .err{color:#b3261e;font-size:15px;font-weight:600;margin:12px 0 0;display:none}
+  .err.show{display:block}
+  .result-age{text-align:center;padding:6px 0 2px}
+  .result-age .big{font-size:64px;font-weight:800;color:var(--brand-dark);line-height:1}
+  .result-age .big small{font-size:24px;font-weight:700}
+  .phase{display:inline-block;background:var(--soft);color:var(--brand-dark);font-weight:700;
+    border-radius:99px;padding:7px 16px;font-size:16px;margin-top:12px}
+  .curio{background:#fff8ef;border:1px dashed #eec493;border-radius:16px;
+    padding:16px;font-size:16px;line-height:1.55;margin-top:18px}
+  .curio b{color:var(--brand-dark)}
+  .locked{margin-top:18px;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+  .locked-item{position:relative;padding:16px 16px 16px 52px;border-bottom:1px solid var(--line);
+    background:#fffdf9}
+  .locked-item:last-child{border-bottom:0}
+  .locked-item .lock{position:absolute;left:16px;top:16px;font-size:20px}
+  .locked-item h3{margin:0 0 5px;font-size:17px}
+  .blur{filter:blur(5px);user-select:none;color:var(--muted);font-size:15px;line-height:1.5;margin:0}
+  footer{text-align:center;color:var(--muted);font-size:13.5px;line-height:1.5;margin-top:22px;padding:0 8px}
+  .hidden{display:none!important}
+  @media (max-width:380px){h1{font-size:28px}.result-age .big{font-size:54px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero"><img src="hero.webp" alt="Cachorro e gato juntos em casa, em luz quente da tarde"></div>
+
+  <!-- INTRODUÇÃO -->
+  <section id="intro">
+    <h1>Qual é a <span class="hl">idade real</span> do seu pet?</h1>
+    <p class="sub">Se o seu cachorro ou gato fosse gente, quantos anos ele teria?
+      Responda 8 perguntinhas rápidas e descubra — leva menos de 1 minuto. 🐾</p>
+    <button class="btn" id="start">Descobrir agora</button>
+  </section>
+
+  <!-- FLUXO -->
+  <section id="flow" class="hidden">
+    <button class="back" id="back">‹ Voltar</button>
+    <div class="progress"><div id="bar"></div></div>
+    <div class="step-label" id="stepLabel"></div>
+    <div class="card">
+      <h2 id="qTitle"></h2>
+      <p class="hint" id="qHint"></p>
+      <div id="qBody"></div>
+      <p class="err" id="err"></p>
+      <button class="btn hidden" id="next">Continuar</button>
+    </div>
+  </section>
+
+  <!-- RESULTADO -->
+  <section id="result" class="hidden">
+    <div class="card">
+      <div class="result-age">
+        <h2 id="resTitle"></h2>
+        <div class="big"><span id="resAge"></span> <small>anos</small></div>
+        <div class="phase" id="resPhase"></div>
+      </div>
+      <div class="curio" id="resCurio"></div>
+
+      <div class="locked" aria-label="Conteúdo do relatório completo">
+        <div class="locked-item"><span class="lock">🔒</span>
+          <h3>3 cuidados essenciais dessa fase</h3>
+          <p class="blur">Nesta fase, o mais importante é observar a rotina, o peso e a energia no dia a dia…</p></div>
+        <div class="locked-item"><span class="lock">🔒</span>
+          <h3>Situação de vacina e check-up</h3>
+          <p class="blur">Pelo que você contou, vale conferir a carteirinha e o próximo reforço com calma…</p></div>
+        <div class="locked-item"><span class="lock">🔒</span>
+          <h3>O que ajustar na alimentação</h3>
+          <p class="blur">A quantidade e o tipo de ração mudam conforme a fase, o porte e a castração…</p></div>
+      </div>
+
+      <a class="btn whats" id="whatsBtn" href="#" target="_blank" rel="noopener"></a>
+      <button class="btn ghost" id="cardBtn">📸 Gerar card pra compartilhar</button>
+      <button class="btn ghost" id="againBtn">Refazer com outro pet</button>
+    </div>
+  </section>
+
+  <footer>Conteúdo de orientação. Não substitui consulta veterinária.<br>
+    A idade humana é uma estimativa de curiosidade, não um diagnóstico.</footer>
+</div>
+
+<script>
+/* ============================================================
+   ⚙️  TROQUE O NÚMERO DO WHATSAPP AQUI (só aqui!)
+   Formato: código do país + DDD + número, só dígitos.
+   Ex.: São Paulo (11) 98765-4321  ->  '5511987654321'
+   ============================================================ */
+const WHATSAPP_NUMERO = '5511992623051'; // WhatsApp de pedidos confirmado pelo Luis
+
+/* ---------- Estado ---------- */
+const pet = { nome:'', especie:'', anos:'', meses:'', porte:'', raca:'',
+              castrado:'', vacina:'', consulta:'' };
+let step = 0;
+
+const PORTE_LABEL = { pequeno:'Pequeno', medio:'Médio', grande:'Grande', gigante:'Gigante' };
+const VACINA_LABEL = { menos1:'menos de 1 ano', mais1:'mais de 1 ano', naosei:'não sei' };
+const CONSULTA_LABEL = { menos1:'menos de 1 ano', mais1:'mais de 1 ano', nunca:'nunca foi' };
+
+/* ---------- Cálculo da idade humana ----------
+   1º ano = 15 · 2º ano = +9 (total 24) · depois, por ano:
+   gato e cachorro pequeno +4 · médio +5 · grande +6 · gigante +7.
+   Meses contam proporcionalmente dentro de cada faixa.
+   Fases (pela idade humana equivalente):
+   filhote < 15 · adulto 15–44 · maduro 45–64 · idoso 65+        */
+function idadeHumana(especie, porte, anos, meses){
+  const idade = anos + meses/12;
+  let humana;
+  if (idade <= 1)      humana = 15 * idade;
+  else if (idade <= 2) humana = 15 + 9 * (idade - 1);
+  else {
+    const taxa = especie === 'gato' ? 4
+      : { pequeno:4, medio:5, grande:6, gigante:7 }[porte];
+    humana = 24 + taxa * (idade - 2);
+  }
+  return Math.round(humana);
+}
+function faseDeVida(humana){
+  if (humana < 15) return 'Filhote';
+  if (humana < 45) return 'Adulto';
+  if (humana < 65) return 'Maduro';
+  return 'Idoso';
+}
+const CURIOSIDADES = {
+  cachorro: {
+    Filhote:'Nessa fase, cada mês equivale a mais de um ano de gente. É a janela de ouro pra socializar, ensinar a rotina da casa e criar os hábitos que ficam pra vida toda.',
+    Adulto:'É o auge da energia e da força. Passeio e brincadeira todo dia não são luxo: são o que mantém corpo e cabeça equilibrados nessa fase.',
+    Maduro:'O ritmo começa a mudar aos poucos — e o peso também. Pequenos ajustes na comida e na rotina agora fazem muita diferença lá na frente.',
+    Idoso:'O focinho branqueia e o sono fica mais longo. Conforto, rotina tranquila e check-ups em dia são o maior presente nessa fase.'
+  },
+  gato: {
+    Filhote:'Um gatinho de poucos meses já “pensa” como um adolescente: curioso, destemido e aprendendo os limites da casa. Arranhador e brincadeira salvam o sofá.',
+    Adulto:'Gato adulto dorme de 12 a 16 horas por dia — e mesmo assim precisa caçar (nem que seja uma bolinha) pra gastar a energia acumulada.',
+    Maduro:'Gatos escondem desconforto muito bem. Mudança de apetite, de peso ou de hábito nessa fase merece atenção redobrada do tutor.',
+    Idoso:'Gato idoso pode viver muitos anos com qualidade. Água fresca sempre à mão, lugares quentinhos e visitas regulares ao veterinário fazem a diferença.'
+  }
+};
+
+/* ---------- Telas do fluxo ---------- */
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c =>
+  ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function optBtns(options, field, two){
+  return `<div class="opts${two?' two':''}">` + options.map(o =>
+    `<button type="button" class="opt${pet[field]===o.v?' sel':''}" data-v="${o.v}">` +
+    (o.emoji?`<span class="emoji">${o.emoji}</span>`:'') + esc(o.t) +
+    (o.s?`<small>${esc(o.s)}</small>`:'') + `</button>`).join('') + `</div>`;
+}
+
+const STEPS = [
+  { title:()=>'Como se chama o seu pet?', hint:'O nome que você usa em casa mesmo.',
+    body:()=>`<input type="text" id="f-nome" placeholder="Ex.: Thor, Mel, Chico…" maxlength="30"
+               autocomplete="off" value="${esc(pet.nome)}">`,
+    next:true,
+    valid:()=>{ pet.nome = $('f-nome').value.trim();
+      return pet.nome ? '' : 'Conta pra gente o nome do seu pet 🙂'; } },
+
+  { title:()=>`${pet.nome} é cachorro ou gato?`, hint:'',
+    body:()=>optBtns([
+      {v:'cachorro',t:'Cachorro',emoji:'🐶'},
+      {v:'gato',t:'Gato',emoji:'🐱'}],'especie',true),
+    pick:'especie' },
+
+  { title:()=>`Quantos anos tem ${pet.nome}?`, hint:'Se não souber exato, vai de aproximação — vale igual.',
+    body:()=>`<div class="age-row">
+        <div><label for="f-anos">Anos</label>
+          <input type="number" id="f-anos" inputmode="numeric" min="0" max="30" placeholder="0" value="${esc(pet.anos)}"></div>
+        <div><label for="f-meses">Meses</label>
+          <input type="number" id="f-meses" inputmode="numeric" min="0" max="11" placeholder="0" value="${esc(pet.meses)}"></div>
+      </div>`,
+    next:true,
+    valid:()=>{
+      const a = $('f-anos').value.trim(), m = $('f-meses').value.trim();
+      if (a==='' && m==='') return 'Coloca pelo menos os anos ou os meses 🙂';
+      const anos = a==='' ? 0 : Number(a), meses = m==='' ? 0 : Number(m);
+      if (!Number.isInteger(anos) || anos<0 || anos>30) return 'Anos: usa um número de 0 a 30.';
+      if (!Number.isInteger(meses) || meses<0 || meses>11) return 'Meses: usa um número de 0 a 11.';
+      if (anos===0 && meses===0) return 'Nem 1 mês? Confere a idade pra gente 🙂';
+      pet.anos = anos; pet.meses = meses; return ''; } },
+
+  { title:()=>`Qual o porte de ${pet.nome}?`, hint:'Pelo peso aproximado, sem precisar de balança.',
+    body:()=>optBtns([
+      {v:'pequeno',t:'Pequeno',s:'até 10 kg'},
+      {v:'medio',t:'Médio',s:'10 a 25 kg'},
+      {v:'grande',t:'Grande',s:'25 a 45 kg'},
+      {v:'gigante',t:'Gigante',s:'mais de 45 kg'}],'porte'),
+    pick:'porte' },
+
+  { title:()=>`Qual a raça de ${pet.nome}?`, hint:'Se for vira-lata com orgulho, toca no botão abaixo.',
+    body:()=>`<input type="text" id="f-raca" placeholder="Ex.: Golden, Siamês, Poodle…" maxlength="40"
+               autocomplete="off" value="${pet.raca==='Sem raça definida'?'':esc(pet.raca)}">
+             <button type="button" class="btn ghost" id="srd">Sem raça definida 🐾</button>`,
+    next:true,
+    wire:()=>{ $('srd').onclick = ()=>{ pet.raca='Sem raça definida'; advance(); }; },
+    valid:()=>{ const v = $('f-raca').value.trim();
+      if (!v && pet.raca!=='Sem raça definida')
+        return 'Escreve a raça ou toca em “Sem raça definida” 🙂';
+      if (v) pet.raca = v; return ''; } },
+
+  { title:()=>`${pet.nome} é castrado(a)?`, hint:'',
+    body:()=>optBtns([
+      {v:'Sim',t:'Sim'},{v:'Não',t:'Não'}],'castrado',true),
+    pick:'castrado' },
+
+  { title:()=>'Quando foi a última vacina?', hint:'A vacina anual de reforço, a da carteirinha.',
+    body:()=>optBtns([
+      {v:'menos1',t:'Menos de 1 ano'},
+      {v:'mais1',t:'Mais de 1 ano'},
+      {v:'naosei',t:'Não sei / não lembro'}],'vacina'),
+    pick:'vacina' },
+
+  { title:()=>'E a última consulta no veterinário?', hint:'Consulta de rotina ou check-up, sem contar emergência.',
+    body:()=>optBtns([
+      {v:'menos1',t:'Menos de 1 ano'},
+      {v:'mais1',t:'Mais de 1 ano'},
+      {v:'nunca',t:'Nunca foi'}],'consulta'),
+    pick:'consulta' },
+];
+
+function renderStep(){
+  const s = STEPS[step];
+  $('bar').style.width = ((step+1)/STEPS.length*100) + '%';
+  $('stepLabel').textContent = `Pergunta ${step+1} de ${STEPS.length}`;
+  $('qTitle').textContent = s.title();
+  $('qHint').textContent = s.hint || '';
+  $('qHint').classList.toggle('hidden', !s.hint);
+  $('qBody').innerHTML = s.body();
+  $('err').className = 'err';
+  $('next').classList.toggle('hidden', !s.next);
+  $('next').textContent = step === STEPS.length-1 ? 'Ver o resultado' : 'Continuar';
+  if (s.pick){
+    $('qBody').querySelectorAll('.opt').forEach(b => b.onclick = ()=>{
+      pet[s.pick] = b.dataset.v;
+      $('qBody').querySelectorAll('.opt').forEach(x=>x.classList.toggle('sel', x===b));
+      setTimeout(advance, 180);
+    });
+  }
+  if (s.wire) s.wire();
+  const input = $('qBody').querySelector('input');
+  if (input && step!==2) setTimeout(()=>input.focus({preventScroll:true}), 60);
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+function showErr(msg){ const e=$('err'); e.textContent=msg; e.className='err show'; }
+function advance(){
+  if (step < STEPS.length-1){ step++; renderStep(); }
+  else showResult();
+}
+$('next').onclick = ()=>{
+  const s = STEPS[step];
+  const msg = s.valid ? s.valid() : '';
+  if (msg) return showErr(msg);
+  advance();
+};
+$('back').onclick = ()=>{
+  if (step===0){ $('flow').classList.add('hidden'); $('intro').classList.remove('hidden'); }
+  else { step--; renderStep(); }
+};
+$('start').onclick = ()=>{
+  $('intro').classList.add('hidden'); $('flow').classList.remove('hidden');
+  step = 0; renderStep();
+};
+$('againBtn').onclick = ()=>{
+  Object.keys(pet).forEach(k=>pet[k]='');
+  $('result').classList.add('hidden'); $('flow').classList.remove('hidden');
+  step = 0; renderStep();
+};
+
+/* ---------- Resultado ---------- */
+let resultado = null;
+function idadeTexto(){
+  const a = pet.anos, m = pet.meses;
+  const partes = [];
+  if (a) partes.push(a + (a===1?' ano':' anos'));
+  if (m) partes.push(m + (m===1?' mês':' meses'));
+  return partes.join(' e ') || 'menos de 1 mês';
+}
+function showResult(){
+  const humana = idadeHumana(pet.especie, pet.porte, pet.anos, pet.meses);
+  const fase = faseDeVida(humana);
+  resultado = { humana, fase };
+  $('flow').classList.add('hidden');
+  $('result').classList.remove('hidden');
+  $('resTitle').textContent = `${pet.nome} tem, em idade humana:`;
+  $('resAge').textContent = humana;
+  $('resPhase').textContent = `${pet.especie==='gato'?'🐱':'🐶'} Fase: ${fase}`;
+  $('resCurio').innerHTML =
+    `<b>Curiosidade dessa fase:</b> ${esc(CURIOSIDADES[pet.especie][fase])}`;
+
+  const msg =
+`🐾 Vim pelo site Idade Real do Seu Pet
+Quero receber o relatório completo do(a) ${pet.nome}.
+
+• Nome: ${pet.nome}
+• Espécie: ${pet.especie==='gato'?'Gato':'Cachorro'}
+• Idade: ${idadeTexto()} (${humana} anos em idade humana, fase ${fase.toLowerCase()})
+• Porte: ${PORTE_LABEL[pet.porte]}
+• Raça: ${pet.raca}
+• Castrado(a): ${pet.castrado}
+• Última vacina: ${VACINA_LABEL[pet.vacina]}
+• Última consulta no veterinário: ${CONSULTA_LABEL[pet.consulta]}`;
+  $('whatsBtn').href =
+    `https://wa.me/${WHATSAPP_NUMERO}?text=${encodeURIComponent(msg)}`;
+  $('whatsBtn').textContent =
+    `💬 Receber o relatório completo do(a) ${pet.nome} no WhatsApp`;
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+/* ---------- Card compartilhável (canvas → PNG) ---------- */
+$('cardBtn').onclick = async ()=>{
+  if (!resultado) return;
+  const c = document.createElement('canvas');
+  c.width = 1080; c.height = 1350;
+  const x = c.getContext('2d');
+  const g = x.createLinearGradient(0,0,0,1350);
+  g.addColorStop(0,'#fff3e0'); g.addColorStop(1,'#fdeeda');
+  x.fillStyle = g; x.fillRect(0,0,1080,1350);
+  x.fillStyle = 'rgba(224,122,47,.14)';
+  [[150,180,90],[930,300,120],[120,1150,110],[950,1180,80]].forEach(([cx,cy,r])=>{
+    x.beginPath(); x.arc(cx,cy,r,0,7); x.fill(); });
+  x.textAlign = 'center';
+  x.font = '150px serif';
+  x.fillText(pet.especie==='gato'?'🐱':'🐶', 540, 330);
+  x.fillStyle = '#3d2c1e';
+  x.font = '700 84px -apple-system,"Segoe UI",Roboto,Arial,sans-serif';
+  x.fillText(pet.nome, 540, 500);
+  x.fillStyle = '#8a7460'; x.font = '500 46px -apple-system,"Segoe UI",Roboto,Arial,sans-serif';
+  x.fillText('tem, em idade humana:', 540, 580);
+  x.fillStyle = '#c25e1a'; x.font = '800 260px -apple-system,"Segoe UI",Roboto,Arial,sans-serif';
+  x.fillText(String(resultado.humana), 540, 870);
+  x.font = '700 56px -apple-system,"Segoe UI",Roboto,Arial,sans-serif';
+  x.fillText('anos', 540, 950);
+  x.fillStyle = '#3d2c1e'; x.font = '600 52px -apple-system,"Segoe UI",Roboto,Arial,sans-serif';
+  x.fillText(`Fase: ${resultado.fase}`, 540, 1060);
+  x.fillStyle = '#8a7460'; x.font = '500 40px -apple-system,"Segoe UI",Roboto,Arial,sans-serif';
+  x.fillText('Idade Real do Seu Pet 🐾', 540, 1240);
+
+  const blob = await new Promise(r=>c.toBlob(r,'image/png'));
+  const file = new File([blob], `idade-${pet.nome.toLowerCase()}.png`, {type:'image/png'});
+  if (navigator.canShare && navigator.canShare({files:[file]})){
+    try { await navigator.share({files:[file],
+      text:`${pet.nome} tem ${resultado.humana} anos em idade humana! 🐾`}); return; }
+    catch(e){ if (e.name==='AbortError') return; }
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = file.name; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 4000);
+};
+</script>
+</body>
+</html>
