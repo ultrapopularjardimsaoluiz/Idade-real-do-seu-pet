@@ -93,6 +93,27 @@
   .report-body li{margin-bottom:7px}
   .report-body li:last-child{margin-bottom:0}
   .unlock-note{text-align:center;color:var(--muted);font-size:14.5px;line-height:1.5;margin:14px 4px 0}
+
+  .shop{margin-top:18px}
+  .shop h3{font-size:20px;margin:0 0 4px}
+  .shop .shop-sub{color:var(--muted);font-size:15px;line-height:1.5;margin:0 0 12px}
+  .soon{display:inline-block;background:var(--soft);color:var(--brand-dark);font-weight:700;
+    border-radius:99px;padding:4px 12px;font-size:13px;margin-left:6px;vertical-align:2px}
+  .prod{display:flex;gap:12px;border:1px solid var(--line);border-radius:16px;
+    padding:14px;background:#fffdf9;margin-bottom:10px}
+  .prod .pic{font-size:34px;line-height:1.1}
+  .prod h4{margin:0 0 3px;font-size:16.5px}
+  .prod p{margin:0 0 10px;color:var(--muted);font-size:14.5px;line-height:1.45}
+  .prod .stores{display:flex;flex-wrap:wrap;gap:8px}
+  .store-btn{display:inline-block;border:2px solid var(--brand);color:var(--brand-dark);
+    background:#fff;font-weight:700;font-size:14px;border-radius:99px;padding:8px 14px;
+    text-decoration:none;cursor:pointer}
+  .store-btn.off{border-color:var(--line);color:var(--muted);background:#faf3e8;cursor:default}
+  .aff-note{color:var(--muted);font-size:13px;line-height:1.5;margin:10px 2px 0}
+  .convenio{margin-top:18px;border:1px solid var(--line);border-radius:16px;
+    padding:16px;background:#fff8ef}
+  .convenio h3{font-size:19px;margin:0 0 6px}
+  .convenio p{color:var(--muted);font-size:15px;line-height:1.55;margin:0 0 12px}
   footer{text-align:center;color:var(--muted);font-size:13.5px;line-height:1.5;margin-top:22px;padding:0 8px}
   .hidden{display:none!important}
   @media (max-width:380px){h1{font-size:28px}.result-age .big{font-size:54px}}
@@ -145,6 +166,24 @@
           <h3>O que ajustar na alimentação</h3>
           <div class="report-body"><p class="blur">A quantidade e o tipo de ração mudam conforme a fase, o porte e a castração…</p></div></div>
       </div>
+
+      <!-- LOJINHA DE AFILIADOS + CONVÊNIO (aparecem com o relatório liberado) -->
+      <div class="shop hidden" id="lojinhaBox">
+        <h3 id="lojinhaTitle"></h3>
+        <p class="shop-sub" id="lojinhaSub"></p>
+        <div id="lojinhaCards"></div>
+        <p class="aff-note">Links de afiliado: se você comprar por aqui, ganho uma comissão sem custo extra pra você.</p>
+      </div>
+
+      <div class="convenio hidden" id="convenioBox">
+        <h3>💙 Convênio para seu pet</h3>
+        <p>Plano de assistência veterinária mensal (Petlove Saúde): consultas, vacinas e
+          outros cuidados conforme o plano escolhido. As condições, carências e coberturas
+          são as do site oficial — confira tudo lá antes de contratar, sem compromisso.</p>
+        <div id="convenioBtn"></div>
+        <p class="aff-note">Link de afiliado: se você contratar por aqui, ganho uma comissão sem custo extra pra você.</p>
+      </div>
+
       <p class="unlock-note" id="unlockNote">O relatório é gerado na hora, com base nas suas respostas.
         Toque no botão verde pra liberar aqui na página — e no WhatsApp você tira dúvidas e fala direto com a gente. 🐾</p>
 
@@ -166,6 +205,24 @@
    Ex.: São Paulo (11) 98765-4321  ->  '5511987654321'
    ============================================================ */
 const WHATSAPP_NUMERO = '5511992623051'; // WhatsApp de pedidos confirmado pelo Luis
+
+/* ============================================================
+   🛍️  LOJINHA DE AFILIADOS — TROQUE OS LINKS AQUI (só aqui!)
+   1) Faça o cadastro de afiliado (Petz / Awin p/ Cobasi e
+      Petlove loja / Petlove Saúde) e cole seus links abaixo,
+      entre as aspas, no lugar dos vazios ''.
+   2) Depois mude LOJINHA_ATIVA para true.
+   Enquanto estiver false (ou o link vazio), o botão aparece
+   desativado com selo "em breve" — nada finge venda.
+   Categorias: racao · brinquedo · higiene · conforto
+   ============================================================ */
+const LOJINHA_ATIVA = false; // <-- ligue (true) depois de colar os links
+const AFILIADOS = {
+  petz:     { racao:'', brinquedo:'', higiene:'', conforto:'' }, // Parceiro Petz
+  cobasi:   { racao:'', brinquedo:'', higiene:'', conforto:'' }, // via Awin
+  petlove:  { racao:'', brinquedo:'', higiene:'', conforto:'' }, // Petlove loja via Awin
+  convenio: '' // link/cupom do afiliado Petlove Saúde
+};
 
 /* ---------- Estado ---------- */
 const pet = { nome:'', especie:'', anos:'', meses:'', porte:'', raca:'',
@@ -438,6 +495,91 @@ function gerarRelatorio(p, humana, fase){
 }
 /* RELATORIO-FIM */
 
+
+/* ---------- Lojinha de afiliados + convênio ----------
+   Produtos genéricos por fase/espécie (sem marca, sem preço).
+   Botão só vira link se LOJINHA_ATIVA=true E o link estiver
+   preenchido em AFILIADOS; senão fica desativado "em breve". */
+/* LOJINHA-INICIO */
+function lojinhaProdutos(p, fase){
+  const gato = p.especie === 'gato', nome = p.nome;
+  const racaoFase = { Filhote:'ração para filhotes', Adulto:'ração para adultos',
+                      Maduro:'ração para fase madura/sênior', Idoso:'ração sênior' }[fase];
+  const itens = [
+    { cat:'racao', emoji:'🍽️', titulo:`Ração da fase ${fase.toLowerCase()}`,
+      desc:`${racaoFase[0].toUpperCase()+racaoFase.slice(1)} de ${gato?'gato':'cachorro'}` +
+           (p.castrado==='Sim' && fase!=='Filhote' ? ', versão para castrados' : '') +
+           ` — confira com o veterinário a melhor opção pro(a) ${nome}.` },
+  ];
+  if (fase === 'Filhote') itens.push(
+    { cat:'brinquedo', emoji: gato?'🧶':'🦴',
+      titulo: gato?'Arranhador e brinquedo de filhote':'Brinquedo de morder',
+      desc: gato?'Salva o sofá e gasta a energia do filhote do jeito certo.'
+                :'Ajuda na troca dos dentes e salva móveis e chinelos.' },
+    { cat:'higiene', emoji:'🧼',
+      titulo: gato?'Areia e caixa higiênica':'Tapete higiênico',
+      desc: gato?'Caixa limpa e areia de qualidade: gato filhote aprende rápido.'
+                :'Pra ensinar o lugar certo do xixi desde o começo.' },
+    { cat:'conforto', emoji:'🛏️', titulo: gato?'Caminha / toca aconchegante':'Caminha de filhote',
+      desc:'Um cantinho próprio e quentinho pra dormir e se sentir seguro.' });
+  else if (fase === 'Adulto') itens.push(
+    { cat:'brinquedo', emoji: gato?'🧶':'🎾',
+      titulo: gato?'Arranhador e brinquedo de caça':'Brinquedo resistente',
+      desc: gato?'Caçar (nem que seja uma bolinha) mantém corpo e cabeça ativos.'
+                :'Passeio e brincadeira todo dia mantêm o peso e a cabeça no lugar.' },
+    { cat:'higiene', emoji:'🧼',
+      titulo: gato?'Areia higiênica':'Shampoo e cuidado dos dentes',
+      desc: gato?'Areia de qualidade e caixa sempre limpa, do jeito que gato gosta.'
+                :'Banho na medida e dente cuidado na rotina evitam problema depois.' },
+    { cat:'conforto', emoji: gato?'💧':'🛏️',
+      titulo: gato?'Fonte de água':'Cama confortável',
+      desc: gato?'Gato bebe pouca água: fonte costuma estimular a hidratação.'
+                :'Descanso de qualidade também faz parte da saúde.' });
+  else if (fase === 'Maduro') itens.push(
+    { cat:'brinquedo', emoji:'🧩', titulo:'Brinquedo de enriquecimento',
+      desc:'Estímulo mental e movimento leve mantêm o ritmo sem forçar.' },
+    { cat:'higiene', emoji:'🪥', titulo:'Cuidado dental e higiene',
+      desc:'Dente e higiene em dia pesam ainda mais nessa fase.' },
+    { cat:'conforto', emoji:'🛏️', titulo:'Cama ortopédica / macia',
+      desc:`Conforto pras articulações do(a) ${nome} descansar bem.` });
+  else itens.push(
+    { cat:'conforto', emoji:'🛏️', titulo:'Cama ortopédica e tapete antiderrapante',
+      desc:`Descanso macio e piso seguro pro(a) ${nome} se levantar sem escorregar.` },
+    { cat:'higiene', emoji:'🧼', titulo:'Higiene suave',
+      desc:'Shampoo suave e lenços de higiene pra rotina tranquila do idoso.' },
+    { cat:'brinquedo', emoji:'🧩', titulo:'Enriquecimento leve',
+      desc:'Brincadeira calma e estímulo mental, no ritmo dele(a).' });
+  return itens;
+}
+const LOJAS = [ ['petz','Petz'], ['cobasi','Cobasi'], ['petlove','Petlove'] ];
+function botaoLoja(loja, rotulo, link){
+  const ativo = LOJINHA_ATIVA && typeof link === 'string' && /^https?:\/\//.test(link);
+  return ativo
+    ? `<a class="store-btn" href="${esc(link)}" target="_blank" rel="sponsored noopener">Ver na ${rotulo}</a>`
+    : `<span class="store-btn off" aria-disabled="true">${rotulo} · em breve</span>`;
+}
+function mostrarLojinha(){
+  const itens = lojinhaProdutos(pet, resultado.fase);
+  $('lojinhaTitle').innerHTML =
+    `🛍️ Lojinha do(a) ${esc(pet.nome)}` +
+    (LOJINHA_ATIVA ? '' : '<span class="soon">em breve</span>');
+  $('lojinhaSub').textContent =
+    `Sugestões pra fase ${resultado.fase.toLowerCase()} — tipos de produto que costumam ` +
+    `ajudar nessa etapa. Preço e marca você confere na loja, sem compromisso.`;
+  $('lojinhaCards').innerHTML = itens.map(i =>
+    `<div class="prod"><div class="pic">${i.emoji}</div><div>` +
+    `<h4>${esc(i.titulo)}</h4><p>${esc(i.desc)}</p>` +
+    `<div class="stores">` +
+    LOJAS.map(([k,rotulo]) => botaoLoja(k, rotulo, AFILIADOS[k][i.cat])).join('') +
+    `</div></div></div>`).join('');
+  $('convenioBtn').innerHTML =
+    botaoLoja('convenio', 'Petlove Saúde', AFILIADOS.convenio)
+      .replace('Ver na Petlove Saúde', 'Ver no site oficial');
+  $('lojinhaBox').classList.remove('hidden');
+  $('convenioBox').classList.remove('hidden');
+}
+/* LOJINHA-FIM */
+
 let relatorioLiberado = false;
 function liberarRelatorio(){
   if (!resultado || relatorioLiberado) return;
@@ -459,6 +601,7 @@ function liberarRelatorio(){
   $('unlockNote').textContent =
     '✅ Relatório liberado — gerado na hora com base nas suas respostas. ' +
     'Quer tirar uma dúvida sobre ele? Chama no WhatsApp aqui embaixo. 🐾';
+  mostrarLojinha();
   $('unlockBtn').classList.add('hidden');
   $('whatsBtn').textContent =
     `💬 Tirar dúvida sobre o relatório do(a) ${pet.nome} no WhatsApp`;
@@ -492,6 +635,8 @@ function resetRelatorio(){
   $('unlockNote').textContent =
     'O relatório é gerado na hora, com base nas suas respostas. ' +
     'Toque no botão verde pra liberar aqui na página — e no WhatsApp você tira dúvidas e fala direto com a gente. 🐾';
+  $('lojinhaBox').classList.add('hidden');
+  $('convenioBox').classList.add('hidden');
   $('unlockBtn').classList.remove('hidden');
 }
 function showResult(){
