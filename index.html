@@ -87,6 +87,12 @@
   .locked-item .lock{position:absolute;left:16px;top:16px;font-size:20px}
   .locked-item h3{margin:0 0 5px;font-size:17px}
   .blur{filter:blur(5px);user-select:none;color:var(--muted);font-size:15px;line-height:1.5;margin:0}
+  .report-body{color:var(--ink);font-size:15.5px;line-height:1.55}
+  .report-body p{margin:0 0 8px}
+  .report-body ul{margin:0;padding-left:20px}
+  .report-body li{margin-bottom:7px}
+  .report-body li:last-child{margin-bottom:0}
+  .unlock-note{text-align:center;color:var(--muted);font-size:14.5px;line-height:1.5;margin:14px 4px 0}
   footer{text-align:center;color:var(--muted);font-size:13.5px;line-height:1.5;margin-top:22px;padding:0 8px}
   .hidden{display:none!important}
   @media (max-width:380px){h1{font-size:28px}.result-age .big{font-size:54px}}
@@ -128,19 +134,22 @@
       </div>
       <div class="curio" id="resCurio"></div>
 
-      <div class="locked" aria-label="Conteúdo do relatório completo">
-        <div class="locked-item"><span class="lock">🔒</span>
+      <div class="locked" id="lockedBox" aria-label="Conteúdo do relatório completo">
+        <div class="locked-item" id="item-cuidados"><span class="lock">🔒</span>
           <h3>3 cuidados essenciais dessa fase</h3>
-          <p class="blur">Nesta fase, o mais importante é observar a rotina, o peso e a energia no dia a dia…</p></div>
-        <div class="locked-item"><span class="lock">🔒</span>
+          <div class="report-body"><p class="blur">Nesta fase, o mais importante é observar a rotina, o peso e a energia no dia a dia…</p></div></div>
+        <div class="locked-item" id="item-vacina"><span class="lock">🔒</span>
           <h3>Situação de vacina e check-up</h3>
-          <p class="blur">Pelo que você contou, vale conferir a carteirinha e o próximo reforço com calma…</p></div>
-        <div class="locked-item"><span class="lock">🔒</span>
+          <div class="report-body"><p class="blur">Pelo que você contou, vale conferir a carteirinha e o próximo reforço com calma…</p></div></div>
+        <div class="locked-item" id="item-alimentacao"><span class="lock">🔒</span>
           <h3>O que ajustar na alimentação</h3>
-          <p class="blur">A quantidade e o tipo de ração mudam conforme a fase, o porte e a castração…</p></div>
+          <div class="report-body"><p class="blur">A quantidade e o tipo de ração mudam conforme a fase, o porte e a castração…</p></div></div>
       </div>
+      <p class="unlock-note" id="unlockNote">O relatório é gerado na hora, com base nas suas respostas.
+        Toque no botão verde pra liberar aqui na página — e no WhatsApp você tira dúvidas e fala direto com a gente. 🐾</p>
 
       <a class="btn whats" id="whatsBtn" href="#" target="_blank" rel="noopener"></a>
+      <button class="btn ghost" id="unlockBtn">🔓 Ver o relatório completo agora</button>
       <button class="btn ghost" id="cardBtn">📸 Gerar card pra compartilhar</button>
       <button class="btn ghost" id="againBtn">Refazer com outro pet</button>
     </div>
@@ -336,6 +345,128 @@ $('againBtn').onclick = ()=>{
   step = 0; renderStep();
 };
 
+/* ---------- Relatório automático (gerado das respostas) ----------
+   Orientação geral de curiosidade: sem diagnóstico, sem receita,
+   sem marca/quantidade médica. Sempre confirmar com veterinário. */
+/* RELATORIO-INICIO */
+function gerarRelatorio(p, humana, fase){
+  const nome = p.nome, gato = p.especie === 'gato';
+  const grande = p.porte === 'grande' || p.porte === 'gigante';
+  const pequeno = p.porte === 'pequeno';
+
+  /* 1) 3 cuidados da fase (espécie/fase/porte) */
+  const cuidadosBase = gato ? {
+    Filhote:[
+      `Brincadeira todo dia com varinha ou bolinha: é assim que ${nome} gasta energia e aprende os limites da casa sem arranhar o sofá.`,
+      'Arranhador, caixinha de areia sempre limpa e um cantinho seguro pra dormir — rotina previsível deixa filhote confiante.',
+      'Janelas e sacadas com tela: gato filhote é curioso e não mede altura. Segurança em casa vem antes de tudo.'],
+    Adulto:[
+      `Sessões curtas de brincadeira de “caça” todo dia mantêm ${nome} ativo, sem estresse e no peso certo.`,
+      'Água fresca sempre disponível (fonte costuma ajudar) e caixinha de areia limpa — gato é exigente com os dois.',
+      'Escovação regular ajuda a reduzir bolas de pelo e ainda vira um momento de carinho e observação da pele.'],
+    Maduro:[
+      `Observe apetite, peso e hábitos de ${nome}: gato esconde desconforto, então mudança pequena já é sinal pra prestar atenção.`,
+      'Mantenha brincadeira e enriquecimento (prateleiras, caixas, arranhador) — corpo e cabeça ativos envelhecem melhor.',
+      'Check-up de rotina em dia é o cuidado nº 1 dessa fase: é nele que o veterinário percebe cedo o que o olho não vê.'],
+    Idoso:[
+      `Conforto em primeiro lugar: caminha quentinha, água e comida de fácil acesso e caixinha baixa, sem precisar pular.`,
+      'Observe apetite, sede, peso e idas à caixinha — qualquer mudança merece ser contada ao veterinário.',
+      'Visitas regulares ao veterinário (em geral, mais frequentes nessa fase) ajudam a manter qualidade de vida por mais tempo.']
+  } : {
+    Filhote:[
+      `Socialização e rotina: apresentar ${nome} a pessoas, sons e passeios curtos agora forma um adulto equilibrado.`,
+      'Brinquedos próprios pra morder salvam móveis e chinelos — e ensinam o que pode e o que não pode.',
+      'Sono de filhote é sagrado: ele dorme muito, e é dormindo que cresce. Cantinho tranquilo e horários regulares ajudam.'],
+    Adulto:[
+      `Passeio e brincadeira todo dia: é o que mantém ${nome} no peso, sem ansiedade e sem destruir a casa.`,
+      'Controle de peso e petiscos com moderação — cachorro adulto engorda fácil e emagrecer depois é bem mais difícil.',
+      'Escovação, dentes e unhas na rotina: cuidado pequeno e frequente evita problema grande depois.'],
+    Maduro:[
+      `Fique de olho no peso e no fôlego de ${nome}: o ritmo muda aos poucos, e ajustar cedo faz diferença.`,
+      'Exercício regular, mas sem exagero: passeios constantes valem mais que um esforço enorme no fim de semana.',
+      'Check-up de rotina em dia é o cuidado nº 1 dessa fase: é nele que o veterinário percebe cedo o que o olho não vê.'],
+    Idoso:[
+      `Conforto e rotina tranquila: caminha macia, piso sem escorregar e passeios curtos e frequentes no ritmo de ${nome}.`,
+      'Observe apetite, sede, sono e disposição — mudança de comportamento nessa fase merece ser contada ao veterinário.',
+      'Visitas regulares ao veterinário (em geral, mais frequentes nessa fase) ajudam a manter qualidade de vida por mais tempo.']
+  };
+  const cuidados = cuidadosBase[fase].slice();
+  if (!gato && grande && (fase === 'Maduro' || fase === 'Idoso'))
+    cuidados[1] = `Porte ${p.porte} pede atenção às articulações: peso controlado e exercício sem impacto protegem quadril e joelhos de ${nome}.`;
+  if (!gato && pequeno && fase === 'Adulto')
+    cuidados[2] = `Cachorro pequeno acumula tártaro com facilidade: cuidar dos dentes de ${nome} na rotina evita mau hálito e problema maior.`;
+
+  /* 2) Vacina e check-up (conforme as respostas) */
+  const vacina = [];
+  if (p.vacina === 'menos1')
+    vacina.push(`Pelo que você contou, a vacina de ${nome} está dentro do prazo de 1 ano — ótimo. Guarde a carteirinha e já deixe o próximo reforço no radar: em geral, o reforço é anual, e o veterinário confirma a data certa pra ele(a).`);
+  else if (p.vacina === 'mais1')
+    vacina.push(`A última vacina de ${nome} foi há mais de 1 ano, então o reforço anual provavelmente está vencido. Vale agendar com o veterinário pra regularizar — é ele quem define o protocolo certo. Até lá, evite contato com animais desconhecidos e locais de muita aglomeração de pets.`);
+  else
+    vacina.push(`Como você não lembra da última vacina de ${nome}, o primeiro passo é procurar a carteirinha ou o registro na clínica onde ele(a) foi vacinado(a). Não achando, o veterinário avalia e monta o protocolo do zero com segurança — não repita vacina por conta própria.`);
+  if (p.consulta === 'menos1')
+    vacina.push('E a consulta de rotina também está em dia (menos de 1 ano). Manter esse ritmo anual é o que permite descobrir qualquer alteração bem no começo.');
+  else if (p.consulta === 'mais1')
+    vacina.push(`Já a última consulta foi há mais de 1 ano. Um check-up de rotina é recomendado${fase==='Maduro'||fase==='Idoso' ? ' — ainda mais na fase '+fase.toLowerCase()+' em que '+nome+' está' : ''}: peso, dentes, coração e exames básicos conforme o veterinário indicar.`);
+  else
+    vacina.push(`${nome} nunca foi a uma consulta de rotina — esse é o passo mais importante agora. Na primeira visita, o veterinário examina, pesa, confere vacina e vermífugo e monta o calendário de cuidados. Leve a carteirinha, se tiver.`);
+  vacina.push('Isso é orientação geral a partir das suas respostas, não um diagnóstico. Quem confirma vacina e check-up é o veterinário que examinar o seu pet.');
+
+  /* 3) Alimentação (fase/porte/castração) */
+  const alimentacao = [];
+  if (fase === 'Filhote')
+    alimentacao.push(`Nessa fase, ${nome} deve comer ração própria pra filhotes${gato?' de gato':' de cachorro'}, que tem energia e nutrientes pro crescimento. Refeições fracionadas ao longo do dia funcionam melhor que uma tigela cheia o tempo todo.`);
+  else if (fase === 'Adulto')
+    alimentacao.push(`Pra ${nome}, o básico bem feito: ração de adulto de boa qualidade, horários regulares e petisco como exceção, não como rotina.`);
+  else if (fase === 'Maduro')
+    alimentacao.push(`Na fase madura, o metabolismo desacelera: vale conversar com o veterinário sobre ajustar a quantidade e, se fizer sentido, migrar pra uma ração de fase madura/sênior. Proteína de qualidade continua importante — não é hora de “cortar” por conta própria.`);
+  else
+    alimentacao.push(`Na fase idosa, digestão e apetite podem mudar. Ração sênior, comida mais macia e refeições menores e mais frequentes costumam ajudar — o veterinário confirma o melhor pra ${nome}, principalmente se houver alguma condição de saúde.`);
+  if (p.castrado === 'Sim' && fase !== 'Filhote')
+    alimentacao.push(`Como ${nome} é castrado(a), a tendência a ganhar peso aumenta. Controle a porção, modere nos petiscos e pergunte ao veterinário se uma ração pra castrados faz sentido.`);
+  else if (p.castrado === 'Não' && fase !== 'Filhote')
+    alimentacao.push('Sem castração, o gasto de energia tende a ser um pouco maior — mas peso se controla do mesmo jeito: porção certa e exercício. Castração é uma conversa boa pra ter com o veterinário, sem pressa e sem culpa.');
+  if (gato)
+    alimentacao.push('Gato bebe pouca água por natureza: água fresca sempre à mão e, se o veterinário concordar, ração úmida na rotina ajuda na hidratação.');
+  else if (grande)
+    alimentacao.push(`Porte ${p.porte} e peso controlado andam juntos: cada quilo a mais pesa nas articulações de ${nome}.`);
+  else if (pequeno)
+    alimentacao.push(`Porte pequeno, estômago pequeno: porções menores e petiscos bem contados — um petisco “inocente” pra gente pode ser uma refeição inteira pra ${nome}.`);
+  alimentacao.push('Quantidade exata depende de peso, rotina e saúde — quem fecha essa conta é o veterinário. Troca de ração, sempre aos poucos, ao longo de vários dias.');
+
+  return { cuidados, vacina, alimentacao };
+}
+/* RELATORIO-FIM */
+
+let relatorioLiberado = false;
+function liberarRelatorio(){
+  if (!resultado || relatorioLiberado) return;
+  relatorioLiberado = true;
+  const r = gerarRelatorio(pet, resultado.humana, resultado.fase);
+  const lista = itens => '<ul>' + itens.map(i=>`<li>${esc(i)}</li>`).join('') + '</ul>';
+  const paras = itens => itens.map(i=>`<p>${esc(i)}</p>`).join('');
+  const preencher = (id, html)=>{
+    const item = $(id);
+    item.querySelector('.lock').textContent = '✅';
+    item.querySelector('.report-body').innerHTML = html;
+  };
+  preencher('item-cuidados',
+    `<p>Com ${resultado.humana} anos em idade humana, na fase ${resultado.fase.toLowerCase()}, ` +
+    `estes são os cuidados que mais importam pro(a) ${esc(pet.nome)}${pet.raca?' ('+esc(pet.raca)+')':''}:</p>` +
+    lista(r.cuidados));
+  preencher('item-vacina', paras(r.vacina));
+  preencher('item-alimentacao', paras(r.alimentacao));
+  $('unlockNote').textContent =
+    '✅ Relatório liberado — gerado na hora com base nas suas respostas. ' +
+    'Quer tirar uma dúvida sobre ele? Chama no WhatsApp aqui embaixo. 🐾';
+  $('unlockBtn').classList.add('hidden');
+  $('whatsBtn').textContent =
+    `💬 Tirar dúvida sobre o relatório do(a) ${pet.nome} no WhatsApp`;
+  $('lockedBox').scrollIntoView({behavior:'smooth', block:'start'});
+}
+$('unlockBtn').onclick = liberarRelatorio;
+$('whatsBtn').addEventListener('click', ()=>{ setTimeout(liberarRelatorio, 400); });
+
 /* ---------- Resultado ---------- */
 let resultado = null;
 function idadeTexto(){
@@ -345,7 +476,26 @@ function idadeTexto(){
   if (m) partes.push(m + (m===1?' mês':' meses'));
   return partes.join(' e ') || 'menos de 1 mês';
 }
+const BLUR_ORIGINAL = {
+  'item-cuidados':'Nesta fase, o mais importante é observar a rotina, o peso e a energia no dia a dia…',
+  'item-vacina':'Pelo que você contou, vale conferir a carteirinha e o próximo reforço com calma…',
+  'item-alimentacao':'A quantidade e o tipo de ração mudam conforme a fase, o porte e a castração…'
+};
+function resetRelatorio(){
+  relatorioLiberado = false;
+  Object.entries(BLUR_ORIGINAL).forEach(([id, texto])=>{
+    const item = $(id);
+    item.querySelector('.lock').textContent = '🔒';
+    item.querySelector('.report-body').innerHTML =
+      `<p class="blur">${esc(texto)}</p>`;
+  });
+  $('unlockNote').textContent =
+    'O relatório é gerado na hora, com base nas suas respostas. ' +
+    'Toque no botão verde pra liberar aqui na página — e no WhatsApp você tira dúvidas e fala direto com a gente. 🐾';
+  $('unlockBtn').classList.remove('hidden');
+}
 function showResult(){
+  resetRelatorio();
   const humana = idadeHumana(pet.especie, pet.porte, pet.anos, pet.meses);
   const fase = faseDeVida(humana);
   resultado = { humana, fase };
@@ -359,7 +509,7 @@ function showResult(){
 
   const msg =
 `🐾 Vim pelo site Idade Real do Seu Pet
-Quero receber o relatório completo do(a) ${pet.nome}.
+Gerei o relatório completo do(a) ${pet.nome} no site e quero tirar uma dúvida.
 
 • Nome: ${pet.nome}
 • Espécie: ${pet.especie==='gato'?'Gato':'Cachorro'}
@@ -372,7 +522,7 @@ Quero receber o relatório completo do(a) ${pet.nome}.
   $('whatsBtn').href =
     `https://wa.me/${WHATSAPP_NUMERO}?text=${encodeURIComponent(msg)}`;
   $('whatsBtn').textContent =
-    `💬 Receber o relatório completo do(a) ${pet.nome} no WhatsApp`;
+    `💬 Liberar o relatório do(a) ${pet.nome} e falar no WhatsApp`;
   window.scrollTo({top:0, behavior:'smooth'});
 }
 
