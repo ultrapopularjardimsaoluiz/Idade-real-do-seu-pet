@@ -3,13 +3,26 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Idade Real do Seu Pet — descubra quantos anos ele tem em idade humana</title>
-<meta name="description" content="Responda 8 perguntinhas rápidas e descubra a idade humana e a fase de vida do seu cachorro ou gato.">
-<meta property="og:title" content="Idade Real do Seu Pet">
-<meta property="og:description" content="Quantos anos seu pet teria se fosse gente? Descubra em menos de 1 minuto.">
+<title>Idade Real do Seu Pet — multiplicar por 7 está errado</title>
+<meta name="description" content="Multiplicar por 7 está errado. Descubra quantos anos seu cachorro ou gato tem em idade humana — e em que fase ele está. Leva menos de 1 minuto.">
+<link rel="canonical" href="https://idaderealdoseupet.com.br/">
+<meta name="theme-color" content="#fff7ec">
+<link rel="preload" as="image" href="hero.webp" fetchpriority="high">
+<meta property="og:title" content="Multiplicar por 7 está errado 🐾">
+<meta property="og:description" content="Descubra quantos anos seu cachorro ou gato tem em idade humana — e em que fase ele está. Leva menos de 1 minuto.">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://ultrapopularjardimsaoluiz.github.io/Idade-real-do-seu-pet/">
-<meta property="og:image" content="https://ultrapopularjardimsaoluiz.github.io/Idade-real-do-seu-pet/hero.webp">
+<meta property="og:site_name" content="Idade Real do Seu Pet">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:url" content="https://idaderealdoseupet.com.br/">
+<meta property="og:image" content="https://idaderealdoseupet.com.br/share.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Cachorro e gato juntos em casa, em luz quente da tarde">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Multiplicar por 7 está errado 🐾">
+<meta name="twitter:description" content="Descubra quantos anos seu cachorro ou gato tem em idade humana — e em que fase ele está.">
+<meta name="twitter:image" content="https://idaderealdoseupet.com.br/share.jpg">
 <style>
   :root{
     --bg:#fff7ec; --card:#ffffff; --ink:#3d2c1e; --muted:#8a7460;
@@ -114,6 +127,21 @@
     padding:16px;background:#fff8ef}
   .convenio h3{font-size:19px;margin:0 0 6px}
   .convenio p{color:var(--muted);font-size:15px;line-height:1.55;margin:0 0 12px}
+  .vet{display:flex;gap:14px;align-items:center;text-align:left;background:#fff8ef;
+    border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-top:16px}
+  .vet img{width:64px;height:64px;border-radius:50%;object-fit:cover;flex:0 0 auto}
+  .vet .vet-nome{font-weight:700;font-size:16.5px;line-height:1.3}
+  .vet .vet-crmv{color:var(--muted);font-size:13.5px;font-weight:600}
+  .vet .vet-frase{color:var(--muted);font-size:14.5px;line-height:1.45;margin-top:3px}
+  .vet .vet-cta{display:inline-block;margin-top:8px;color:var(--green-dark);font-weight:700;
+    font-size:14.5px;text-decoration:none}
+  /* CTA verde fixo embaixo SOMENTE na tela de resultado (o próprio botão,
+     sem duplicar). O padding extra no fim evita cobrir o conteúdo. */
+  body.resultado-aberto .wrap{padding-bottom:118px}
+  #result .btn.whats{position:fixed;left:50%;transform:translateX(-50%);
+    bottom:calc(12px + env(safe-area-inset-bottom));width:calc(100% - 36px);
+    max-width:444px;margin:0;z-index:50}
+  #result .btn.whats:active{transform:translateX(-50%) scale(.99)}
   footer{text-align:center;color:var(--muted);font-size:13.5px;line-height:1.5;margin-top:22px;padding:0 8px}
   .hidden{display:none!important}
   @media (max-width:380px){h1{font-size:28px}.result-age .big{font-size:54px}}
@@ -121,14 +149,15 @@
 </head>
 <body>
 <div class="wrap">
-  <div class="hero"><img src="hero.webp" alt="Cachorro e gato juntos em casa, em luz quente da tarde"></div>
+  <div class="hero"><img src="hero.webp" width="960" height="457" fetchpriority="high" decoding="async" alt="Cachorro e gato juntos em casa, em luz quente da tarde"></div>
 
   <!-- INTRODUÇÃO -->
   <section id="intro">
-    <h1>Qual é a <span class="hl">idade real</span> do seu pet?</h1>
-    <p class="sub">Se o seu cachorro ou gato fosse gente, quantos anos ele teria?
-      Responda 8 perguntinhas rápidas e descubra — leva menos de 1 minuto. 🐾</p>
-    <button class="btn" id="start">Descobrir agora</button>
+    <h1>Multiplicar por 7 <span class="hl">está errado.</span></h1>
+    <p class="sub">Descubra quantos anos seu cachorro ou gato tem em idade humana —
+      e em que fase ele está. São 8 perguntinhas rápidas, menos de 1 minuto. 🐾</p>
+    <button class="btn" id="start">Descobrir a idade real</button>
+    <div class="vet hidden" id="vetIntro"></div>
   </section>
 
   <!-- FLUXO -->
@@ -154,16 +183,17 @@
         <div class="phase" id="resPhase"></div>
       </div>
       <div class="curio" id="resCurio"></div>
+      <div class="vet hidden" id="vetResult"></div>
 
       <div class="locked" id="lockedBox" aria-label="Conteúdo do relatório completo">
         <div class="locked-item" id="item-cuidados"><span class="lock">🔒</span>
-          <h3>3 cuidados essenciais dessa fase</h3>
+          <h3 id="titulo-cuidados">Cuidados dessa fase que merecem atenção</h3>
           <div class="report-body"><p class="blur">Nesta fase, o mais importante é observar a rotina, o peso e a energia no dia a dia…</p></div></div>
         <div class="locked-item" id="item-vacina"><span class="lock">🔒</span>
-          <h3>Situação de vacina e check-up</h3>
+          <h3 id="titulo-vacina">Vacina e check-up: como está?</h3>
           <div class="report-body"><p class="blur">Pelo que você contou, vale conferir a carteirinha e o próximo reforço com calma…</p></div></div>
         <div class="locked-item" id="item-alimentacao"><span class="lock">🔒</span>
-          <h3>O que ajustar na alimentação</h3>
+          <h3 id="titulo-alimentacao">Alimentação nessa fase</h3>
           <div class="report-body"><p class="blur">A quantidade e o tipo de ração mudam conforme a fase, o porte e a castração…</p></div></div>
       </div>
 
@@ -224,6 +254,39 @@ const AFILIADOS = {
   convenio: '' // link/cupom do afiliado Petlove Saúde
 };
 
+/* ============================================================
+   🩺  VETERINÁRIA PARCEIRA — PREENCHA AQUI (só aqui!), quando
+   ela aceitar. Enquanto ativa=false (ou nome/crmv vazios),
+   NADA aparece no site — nenhum bloco falso é publicado.
+   foto: nome do arquivo da foto autorizada (ex.: 'vet.webp')
+   crmv: como deve aparecer (ex.: 'CRMV-SP 12345')
+   whatsapp: só dígitos com DDI+DDD (ex.: '5511987654321')
+   ============================================================ */
+const VETERINARIA = { ativa:false, nome:'', crmv:'', foto:'', frase:'', whatsapp:'' };
+
+/* ============================================================
+   📊  GOOGLE ANALYTICS 4 — cole o ID aqui (só aqui!), quando
+   criar a propriedade (formato 'G-XXXXXXXXXX'). Enquanto
+   vazio, nenhum script externo é carregado e nada é medido.
+   Eventos já ligados: iniciou_quiz · terminou_quiz ·
+   clicou_whatsapp · clicou_produto_loja
+   ============================================================ */
+const GA4_ID = '';
+function track(evento, params){
+  if (!GA4_ID || typeof window.gtag !== 'function') return;
+  window.gtag('event', evento, params || {});
+}
+if (/^G-[A-Z0-9]+$/i.test(GA4_ID)){
+  const ga = document.createElement('script');
+  ga.async = true;
+  ga.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(GA4_ID);
+  document.head.appendChild(ga);
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = function(){ window.dataLayer.push(arguments); };
+  window.gtag('js', new Date());
+  window.gtag('config', GA4_ID);
+}
+
 /* ---------- Estado ---------- */
 const pet = { nome:'', especie:'', anos:'', meses:'', porte:'', raca:'',
               castrado:'', vacina:'', consulta:'' };
@@ -276,6 +339,27 @@ const CURIOSIDADES = {
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c =>
   ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function renderVeterinaria(){
+  const v = VETERINARIA;
+  if (!v.ativa || !v.nome.trim() || !v.crmv.trim()) return; /* inativo: nada visível */
+  const msg = encodeURIComponent(
+    '🐾 Vim pelo site Idade Real do Seu Pet e quero falar com a veterinária.');
+  const html =
+    (v.foto ? `<img src="${esc(v.foto)}" alt="Foto de ${esc(v.nome)}" loading="lazy">` : '') +
+    `<div><div class="vet-nome">🩺 ${esc(v.nome)}</div>` +
+    `<div class="vet-crmv">${esc(v.crmv)}</div>` +
+    (v.frase ? `<div class="vet-frase">“${esc(v.frase)}”</div>` : '') +
+    (/^\d{12,13}$/.test(v.whatsapp)
+      ? `<a class="vet-cta" href="https://wa.me/${v.whatsapp}?text=${msg}" ` +
+        `target="_blank" rel="noopener">Falar com a veterinária no WhatsApp ›</a>` : '') +
+    `</div>`;
+  ['vetIntro','vetResult'].forEach(id=>{
+    const el = $(id); el.innerHTML = html; el.classList.remove('hidden');
+    const cta = el.querySelector('.vet-cta');
+    if (cta) cta.addEventListener('click', ()=>track('clicou_whatsapp', {origem:'veterinaria'}));
+  });
+}
 
 function optBtns(options, field, two){
   return `<div class="opts${two?' two':''}">` + options.map(o =>
@@ -382,7 +466,7 @@ function showErr(msg){ const e=$('err'); e.textContent=msg; e.className='err sho
 function advance(){
   atualizarEstadoAtual(); /* a tela atual guarda a resposta dada nela */
   if (step < STEPS.length-1){ step++; renderStep(); irPara('passo'); }
-  else { showResult(); irPara('resultado'); }
+  else { showResult(false, true); irPara('resultado'); }
 }
 $('next').onclick = ()=>{
   const s = STEPS[step];
@@ -398,10 +482,14 @@ $('back').onclick = ()=>{
   else { step--; renderStep(); }
 };
 $('start').onclick = ()=>{
+  track('iniciou_quiz');
+  mostrarBarraResultado(false);
   $('intro').classList.add('hidden'); $('flow').classList.remove('hidden');
   step = 0; renderStep(); irPara('passo');
 };
 $('againBtn').onclick = ()=>{
+  track('iniciou_quiz', {refazer:true});
+  mostrarBarraResultado(false);
   Object.keys(pet).forEach(k=>pet[k]='');
   $('result').classList.add('hidden'); $('flow').classList.remove('hidden');
   step = 0; renderStep(); irPara('passo');
@@ -564,10 +652,11 @@ function lojinhaProdutos(p, fase){
   return itens;
 }
 const LOJAS = [ ['petz','Petz'], ['cobasi','Cobasi'], ['petlove','Petlove'] ];
-function botaoLoja(loja, rotulo, link){
+function botaoLoja(loja, rotulo, link, categoria){
   const ativo = LOJINHA_ATIVA && typeof link === 'string' && /^https?:\/\//.test(link);
   return ativo
-    ? `<a class="store-btn" href="${esc(link)}" target="_blank" rel="sponsored noopener">Ver na ${rotulo}</a>`
+    ? `<a class="store-btn" href="${esc(link)}" target="_blank" rel="sponsored noopener" ` +
+      `data-loja="${esc(loja)}" data-categoria="${esc(categoria || loja)}">Ver na ${rotulo}</a>`
     : `<span class="store-btn off" aria-disabled="true">${rotulo} · em breve</span>`;
 }
 function mostrarLojinha(){
@@ -582,10 +671,10 @@ function mostrarLojinha(){
     `<div class="prod"><div class="pic">${i.emoji}</div><div>` +
     `<h4>${esc(i.titulo)}</h4><p>${esc(i.desc)}</p>` +
     `<div class="stores">` +
-    LOJAS.map(([k,rotulo]) => botaoLoja(k, rotulo, AFILIADOS[k][i.cat])).join('') +
+    LOJAS.map(([k,rotulo]) => botaoLoja(k, rotulo, AFILIADOS[k][i.cat], i.cat)).join('') +
     `</div></div></div>`).join('');
   $('convenioBtn').innerHTML =
-    botaoLoja('convenio', 'Petlove Saúde', AFILIADOS.convenio)
+    botaoLoja('petlove_saude', 'Petlove Saúde', AFILIADOS.convenio, 'convenio')
       .replace('Ver na Petlove Saúde', 'Ver no site oficial');
   $('lojinhaBox').classList.remove('hidden');
   $('convenioBox').classList.remove('hidden');
@@ -623,9 +712,16 @@ function liberarRelatorio(opcoes){
 }
 $('unlockBtn').onclick = ()=>liberarRelatorio();
 $('whatsBtn').addEventListener('click', ()=>{
+  track('clicou_whatsapp', {origem:'resultado'});
   setTimeout(()=>{
     if (!$('result').classList.contains('hidden')) liberarRelatorio();
   }, 400);
+});
+
+document.addEventListener('click', e=>{
+  const a = e.target.closest && e.target.closest('a.store-btn');
+  if (a) track('clicou_produto_loja',
+    { loja:a.dataset.loja || '', categoria:a.dataset.categoria || '' });
 });
 
 /* ---------- Resultado ---------- */
@@ -657,7 +753,10 @@ function resetRelatorio(){
   $('convenioBox').classList.add('hidden');
   $('unlockBtn').classList.remove('hidden');
 }
-function showResult(instantaneo){
+function mostrarBarraResultado(sim){
+  document.body.classList.toggle('resultado-aberto', !!sim);
+}
+function showResult(instantaneo, novo){
   resetRelatorio();
   const humana = idadeHumana(pet.especie, pet.porte, pet.anos, pet.meses);
   const fase = faseDeVida(humana);
@@ -669,6 +768,15 @@ function showResult(instantaneo){
   $('resPhase').textContent = `${pet.especie==='gato'?'🐱':'🐶'} Fase: ${fase}`;
   $('resCurio').innerHTML =
     `<b>Curiosidade dessa fase:</b> ${esc(CURIOSIDADES[pet.especie][fase])}`;
+  /* Títulos fechados personalizados, sem inventar alerta/diagnóstico */
+  $('titulo-cuidados').textContent =
+    `Cuidados da fase do(a) ${pet.nome} que merecem atenção`;
+  $('titulo-vacina').textContent =
+    `Vacina e check-up do(a) ${pet.nome}: como está?`;
+  $('titulo-alimentacao').textContent =
+    `Alimentação do(a) ${pet.nome} nessa fase`;
+  mostrarBarraResultado(true);
+  if (novo) track('terminou_quiz', { especie:pet.especie, fase:fase.toLowerCase() });
 
   const msg =
 `🐾 Vim pelo site Idade Real do Seu Pet
@@ -715,12 +823,14 @@ window.addEventListener('popstate', e=>{
   $('intro').classList.toggle('hidden', estado.tela !== 'intro');
   $('flow').classList.toggle('hidden', estado.tela !== 'passo');
   $('result').classList.toggle('hidden', estado.tela !== 'resultado');
+  if (estado.tela !== 'resultado') mostrarBarraResultado(false);
   if (estado.tela === 'passo') renderStep(true);
   else if (estado.tela === 'resultado'){
     showResult(true);
     if (estado.liberado) liberarRelatorio({semRolar:true});
   } else window.scrollTo({top:0, behavior:'auto'});
 });
+renderVeterinaria();
 /* A intro é a base: voltar nela sai do site, sem entrada extra */
 try { history.replaceState(estadoAtual('intro'), ''); } catch(e){}
 
