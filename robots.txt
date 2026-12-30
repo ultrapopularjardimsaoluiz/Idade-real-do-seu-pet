@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://idaderealdoseupet.com.br/sitemap.xml
